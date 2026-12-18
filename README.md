@@ -2,6 +2,8 @@
 
 A procurement agent for Indian SMB manufacturers whose suppliers quote over email and WhatsApp. A buyer raises an RFQ, and suppliers reply in their own words ("Rate Rs. 61,500/t + GST 18%, delivery 7 days, 30 days credit"). Each reply is read into a structured quote and compared on landed cost, delivery date, MOQ and validity. The buyer can draft a counter-offer, turn the best quote into a PO, and get follow-ups when a supplier has not confirmed or a delivery is due or late.
 
+![quote-to-po demo](docs/demo.gif)
+
 ## Features
 
 - **Ingest:** an email forwarder or WhatsApp bridge posts each supplier reply to the API. A redelivery with the same provider message id is acknowledged and ignored. Replies are matched to an RFQ by an explicit reference (`RFQ-12`, `RFQ #12`), else by the one open RFQ whose item they name. The sender becomes a supplier on first contact.
