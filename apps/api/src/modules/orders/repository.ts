@@ -271,10 +271,11 @@ export class OrderRepository {
     return rowCount === 1;
   }
 
-  /** Reminders whose time has come become due; idempotent, so any number of workers can run it. */
-  async fireDue(): Promise<number> {
+  /** Reminders whose time has come (as of `at`, default now) become due; idempotent, so any number of workers can run it. */
+  async fireDue(at: Date = new Date()): Promise<number> {
     const { rowCount } = await this.pool.query(
-      "UPDATE reminders SET status = 'due', fired_at = now() WHERE status = 'pending' AND due_at <= now()",
+      "UPDATE reminders SET status = 'due', fired_at = now() WHERE status = 'pending' AND due_at <= $1",
+      [at],
     );
     return rowCount ?? 0;
   }

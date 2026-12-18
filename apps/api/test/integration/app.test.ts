@@ -165,10 +165,11 @@ describe.skipIf(!adminUrl)("quote-to-PO API, extraction queue, comparison, POs a
       ["delivery_due", "2026-12-19T04:00:00.000Z"],
       ["overdue", "2026-12-21T04:00:00.000Z"],
     ]);
-    // The confirm reminder comes due: the worker fires it and the follow-up list shows a ready message.
-    await pool.query("UPDATE reminders SET due_at = now() - interval '1 minute' WHERE po_id = $1 AND kind = 'confirm'", [poId]);
-    expect(await orders.fireDue()).toBe(1);
-    expect(await orders.fireDue()).toBe(0);
+    // On the morning of the 10th the confirm reminder comes due: the worker fires it and the follow-up list shows a ready
+    // message. The clock is passed in, so the test does not depend on the day it runs.
+    const confirmDue = new Date("2026-12-10T05:00:00.000Z");
+    expect(await orders.fireDue(confirmDue)).toBe(1);
+    expect(await orders.fireDue(confirmDue)).toBe(0);
     const due = (await get("/v1/reminders")).json().reminders;
     expect(due).toHaveLength(1);
     expect(due[0].message).toContain(`Please confirm the order`);
@@ -178,7 +179,6 @@ describe.skipIf(!adminUrl)("quote-to-PO API, extraction queue, comparison, POs a
     // Confirming with a committed date closes the chase and moves the delivery reminders.
     const confirmed = await post(`/v1/pos/${poId}/status`, { status: "confirmed", committedDate: "2026-12-18" });
     expect(confirmed.json()).toMatchObject({ status: "confirmed", deliveryDue: "2026-12-18" });
-    // (the confirm reminder was pulled forward above to make it due)
     expect(
       confirmed
         .json()
